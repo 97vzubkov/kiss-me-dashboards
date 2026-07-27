@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Kiss Me — Эмоции: newcomer vs veteran</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #1a1420;
+    --bg-alt: #211926;
+    --surface: #2a1f31;
+    --surface-2: #33253c;
+    --line: #422f4d;
+    --text: #f2e9ef;
+    --muted: #b7a3bd;
+    --faint: #8a7690;
+    --core: #ff6f9c;
+    --core-dim: #7a3a51;
+    --reward: #ffb454;
+    --reward-dim: #7a5a2a;
+    --vip: #b79cf0;
+    --vip-dim: #4d3f70;
+    --good: #6fd6a8;
+    --bad: #ff6f6f;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(1200px 500px at 15% -10%, #3a2440 0%, transparent 60%),
+      radial-gradient(900px 500px at 100% 0%, #2c1f3a 0%, transparent 55%),
+      var(--bg);
+    color:var(--text);
+    font-family:'Inter', system-ui, sans-serif;
+    line-height:1.5;
+    padding:0 0 80px 0;
+  }
+  .wrap{max-width:1180px; margin:0 auto; padding:56px 32px 0;}
+  header.hero{
+    display:flex; justify-content:space-between; align-items:flex-end; gap:24px;
+    border-bottom:1px solid var(--line); padding-bottom:32px; margin-bottom:40px;
+    flex-wrap:wrap;
+  }
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace; font-size:12.5px; letter-spacing:.12em;
+    text-transform:uppercase; color:var(--core); margin-bottom:10px; display:flex; align-items:center; gap:8px;
+  }
+  .eyebrow::before{content:"●"; font-size:9px;}
+  h1{
+    font-family:'Fraunces', serif; font-weight:650; font-size:42px; margin:0 0 8px;
+    letter-spacing:-.01em;
+  }
+  .hero p.sub{color:var(--muted); font-size:15px; margin:0; max-width:520px;}
+  .period-tag{
+    font-family:'JetBrains Mono', monospace; font-size:13px; color:var(--faint);
+    background:var(--surface); border:1px solid var(--line); padding:10px 16px; border-radius:8px;
+    white-space:nowrap;
+  }
+  .period-tag b{color:var(--text); font-weight:600;}
+
+  section{margin-bottom:56px;}
+  .section-head{display:flex; align-items:baseline; gap:14px; margin-bottom:6px; flex-wrap:wrap;}
+  .section-head .num{font-family:'JetBrains Mono', monospace; color:var(--faint); font-size:14px;}
+  h2{font-family:'Fraunces', serif; font-weight:600; font-size:24px; margin:0;}
+  .section-desc{color:var(--muted); font-size:14.5px; margin:6px 0 24px; max-width:760px;}
+
+  .kpi-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:14px; margin-bottom:8px;}
+  .kpi{
+    background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:18px 20px;
+  }
+  .kpi .label{font-size:12px; color:var(--faint); text-transform:uppercase; letter-spacing:.06em; margin-bottom:8px;}
+  .kpi .value{font-family:'JetBrains Mono', monospace; font-size:26px; font-weight:600;}
+  .kpi .value.core{color:var(--core);}
+  .kpi .value.veteran-tag{color:var(--reward);}
+  .kpi .note{font-size:12.5px; color:var(--muted); margin-top:4px;}
+
+  .grid-2{display:grid; grid-template-columns:1fr 1fr; gap:20px;}
+  @media(max-width:920px){.grid-2{grid-template-columns:1fr;}}
+
+  .card{background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:22px 24px;}
+  .card h3{
+    font-family:'Inter'; font-size:13px; text-transform:uppercase; letter-spacing:.07em;
+    color:var(--muted); margin:0 0 4px; font-weight:600;
+  }
+  .card .card-sub{font-size:12.5px; color:var(--faint); margin-bottom:16px;}
+  .chart-box{position:relative;}
+
+  .legend-row{display:flex; gap:18px; flex-wrap:wrap; margin:18px 0 0; font-size:12.5px; color:var(--muted);}
+  .legend-row span{display:inline-flex; align-items:center; gap:6px;}
+  .dot{width:9px;height:9px;border-radius:50%; display:inline-block;}
+  .dot.core{background:var(--core);}
+  .dot.reward{background:var(--reward);}
+  .dot.vip{background:var(--vip);}
+
+  .insight{
+    border-left:3px solid var(--core); background:var(--surface-2); border-radius:0 10px 10px 0;
+    padding:14px 18px; font-size:13.5px; color:var(--text); margin-top:16px;
+  }
+  .insight b{color:var(--core);}
+  .insight.amber{border-left-color:var(--reward);}
+  .insight.amber b{color:var(--reward);}
+  .insight.bad{border-left-color:var(--bad);}
+  .insight.bad b{color:var(--bad);}
+
+  table{width:100%; border-collapse:collapse; font-size:13px;}
+  th{
+    text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--faint);
+    font-weight:600; padding:8px 10px; border-bottom:1px solid var(--line);
+  }
+  td{padding:8px 10px; border-bottom:1px solid var(--bg-alt); font-family:'JetBrains Mono', monospace; font-size:12.5px;}
+  td.name{font-family:'Inter'; font-size:13px;}
+  tr:hover td{background:var(--surface-2);}
+  .tag{
+    display:inline-block; padding:2px 8px; border-radius:20px; font-size:10.5px; font-family:'Inter'; font-weight:600;
+  }
+  .tag.core{background:var(--core-dim); color:var(--core);}
+  .tag.reward{background:var(--reward-dim); color:var(--reward);}
+  .tag.vip{background:var(--vip-dim); color:var(--vip);}
+
+  .dead-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:8px; margin-top:12px;}
+  .dead-item{
+    background:var(--bg-alt); border:1px solid var(--line); border-radius:8px; padding:8px 10px;
+    font-size:12px; display:flex; justify-content:space-between; align-items:center; gap:6px;
+  }
+  .dead-item .n{color:var(--muted);}
+
+  .tabs{display:flex; gap:8px; margin-bottom:18px;}
+  .tab-btn{
+    font-family:'Inter'; font-size:13px; font-weight:600; color:var(--muted); background:var(--surface-2);
+    border:1px solid var(--line); padding:8px 16px; border-radius:20px; cursor:pointer; transition:.15s;
+  }
+  .tab-btn.active{background:var(--core); color:#2a0f1c; border-color:var(--core);}
+  .tab-panel{display:none;}
+  .tab-panel.active{display:block;}
+
+  footer{
+    margin-top:20px; padding-top:24px; border-top:1px solid var(--line);
+    font-size:12px; color:var(--faint); display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div>
+      <h1>Анализ эмоций</h1>
+      <p class="sub">Частота, охват и «залипчивость» по 137 эмоциям, разбито на новичков (регистрация ≤7 дней) и старичков.</p>
+    </div>
+    <div class="period-tag">Период: <b>скользящие 30 дней</b><br>Выгрузка: <b>27.07.2026</b></div>
+  </header>
+
+  <section>
+    <div class="kpi-grid" id="kpiGrid"></div>
+  </section>
+
+  <section>
+    <div class="section-head"><span class="num">01</span><h2>Состав по категориям</h2></div>
+    <p class="section-desc">На чём в принципе едет объём отправок в каждой когорте — базовые эмоции (core), ивентовые (reward) или vip.</p>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Newcomer</h3>
+        <div class="card-sub" id="ncCatSub"></div>
+        <div class="chart-box" style="height:220px"><canvas id="catDonutNC"></canvas></div>
+      </div>
+      <div class="card">
+        <h3>Veteran</h3>
+        <div class="card-sub" id="vCatSub"></div>
+        <div class="chart-box" style="height:220px"><canvas id="catDonutV"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head"><span class="num">02</span><h2>Топ-15 по доле использований</h2></div>
+    <p class="section-desc">Доля эмоции от всех отправок внутри когорты. При наведении на столбец также показаны ещё две метрики:</p>
+    <div class="insight" style="margin-top:0; margin-bottom:20px;">
+      <b>Охват</b> — какой % игроков когорты хотя бы раз отправили эту эмоцию.<br>
+      <b>Частота на игрока</b> — сколько раз в среднем её отправляет тот, кто вообще её использует.
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Newcomer — топ 15 из 21 использованных</h3>
+        <div class="chart-box" style="height:420px"><canvas id="topNC"></canvas></div>
+      </div>
+      <div class="card">
+        <h3>Veteran — топ 15 из 122 использованных</h3>
+        <div class="chart-box" style="height:420px"><canvas id="topV"></canvas></div>
+      </div>
+    </div>
+    <div class="legend-row">
+      <span><i class="dot core"></i>core</span>
+      <span><i class="dot reward"></i>reward</span>
+      <span><i class="dot vip"></i>vip</span>
+    </div>
+    <div class="card" style="margin-top:20px;">
+      <h3>Veteran — 15 наименее используемых (из тех, что вообще применяются)</h3>
+      <div class="card-sub">Не путать с разделом 4 — здесь эмоции с ненулевым, но минимальным объёмом использования.</div>
+      <div class="chart-box" style="height:380px"><canvas id="bottomV"></canvas></div>
+    </div>
+    <div class="card" style="margin-top:20px;">
+      <h3>Core-эмоции целиком — newcomer vs veteran</h3>
+      <div class="card-sub">Все 15 базовых эмоций рядом по когортам.</div>
+      <div class="chart-box" style="height:420px"><canvas id="coreCompare"></canvas></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head"><span class="num">03</span><h2>Портрет эмоций: охват и частота использования</h2></div>
+    <p class="section-desc">X — какая доля игроков хоть раз попробовала эмоцию (охват). Y — сколько раз в среднем шлют те, кто попробовал (частота на игрока). Размер точки — общий объём отправок.</p>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="scatterNC">Newcomer (все 21)</button>
+      <button class="tab-btn" data-tab="scatterV">Veteran (топ 30 по объёму)</button>
+    </div>
+    <div class="card tab-panel active" id="scatterNC">
+      <div class="chart-box" style="height:440px"><canvas id="chartScatterNC"></canvas></div>
+    </div>
+    <div class="card tab-panel" id="scatterV">
+      <div class="chart-box" style="height:440px"><canvas id="chartScatterV"></canvas></div>
+    </div>
+    <div class="insight">
+      <b>Как читать.</b> Верх-право — «звёзды» (массово пробуют и залипают). Низ-право — массово пробуют один раз и бросают (одноразовый эффект новизны). Верх-лево — нишевая, но затягивающая для тех, кто нашёл. Низ-лево — кандидаты на пересмотр: почти никто не пробует, и те, кто попробовал, не возвращаются.
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head"><span class="num">04</span><h2>Что вообще не используется</h2></div>
+    <p class="section-desc">Из 137 эмоций в конфиге за 30 дней ни разу не отправили:</p>
+    <div class="kpi-grid" style="grid-template-columns:repeat(2,1fr); margin-bottom:20px;">
+      <div class="kpi">
+        <div class="label">Newcomer</div>
+        <div class="value core" id="ncUnusedCount"></div>
+        <div class="note">Ожидаемо — почти всё reward закрыто</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Veteran</div>
+        <div class="value" id="vUnusedCount" style="color:var(--bad)"></div>
+        <div class="note">Нужно проверить, действительно ли эти эмоции есть в игре и выдаются игрокам</div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Veteran — 15 «мёртвых» эмоций (0 использований за 30 дней)</h3>
+      <div class="dead-grid" id="deadVeteranGrid"></div>
+    </div>
+    <div class="insight bad">
+      <b>Отдельно про VIP.</b> Во всех сегментах vip-эмоции — это 0.6–1.7% от объёма, при том что доступны все 5 позиций. Если vip — платная/премиум фича, её текущая отдача выглядит очень слабой независимо от когорты.
+    </div>
+  </section>
+
+  <footer>
+    <span>good_id=72, bottle.stats_buyings · сегмент по register_date (≤7 дней = newcomer) · период — скользящие 30 дней от даты выгрузки</span>
+    <span>Kiss Me · Product Analytics</span>
+  </footer>
+
+</div>
+
+<script>
+const DATA = {"newcomer": [{"segment": "newcomer", "category": "core", "emotion_id": 1, "emotion_name": "fire", "uses_cnt": 1637, "unique_users": 310, "share_of_segment_pct": 19.67, "reach_pct": 24.37, "intensity_avg_uses_per_user": 5.28}, {"segment": "newcomer", "category": "core", "emotion_id": 0, "emotion_name": "hello", "uses_cnt": 1609, "unique_users": 659, "share_of_segment_pct": 19.33, "reach_pct": 51.81, "intensity_avg_uses_per_user": 2.44}, {"segment": "newcomer", "category": "core", "emotion_id": 11, "emotion_name": "wink", "uses_cnt": 1501, "unique_users": 583, "share_of_segment_pct": 18.03, "reach_pct": 45.83, "intensity_avg_uses_per_user": 2.57}, {"segment": "newcomer", "category": "core", "emotion_id": 7, "emotion_name": "smirk", "uses_cnt": 1066, "unique_users": 393, "share_of_segment_pct": 12.81, "reach_pct": 30.9, "intensity_avg_uses_per_user": 2.71}, {"segment": "newcomer", "category": "core", "emotion_id": 12, "emotion_name": "warmSmile", "uses_cnt": 524, "unique_users": 175, "share_of_segment_pct": 6.3, "reach_pct": 13.76, "intensity_avg_uses_per_user": 2.99}, {"segment": "newcomer", "category": "reward", "emotion_id": 128, "emotion_name": "blabla12", "uses_cnt": 406, "unique_users": 67, "share_of_segment_pct": 4.88, "reach_pct": 5.27, "intensity_avg_uses_per_user": 6.06}, {"segment": "newcomer", "category": "core", "emotion_id": 5, "emotion_name": "sadness", "uses_cnt": 368, "unique_users": 211, "share_of_segment_pct": 4.42, "reach_pct": 16.59, "intensity_avg_uses_per_user": 1.74}, {"segment": "newcomer", "category": "core", "emotion_id": 2, "emotion_name": "love", "uses_cnt": 342, "unique_users": 128, "share_of_segment_pct": 4.11, "reach_pct": 10.06, "intensity_avg_uses_per_user": 2.67}, {"segment": "newcomer", "category": "core", "emotion_id": 9, "emotion_name": "kiss", "uses_cnt": 172, "unique_users": 90, "share_of_segment_pct": 2.07, "reach_pct": 7.08, "intensity_avg_uses_per_user": 1.91}, {"segment": "newcomer", "category": "core", "emotion_id": 8, "emotion_name": "laughter", "uses_cnt": 155, "unique_users": 62, "share_of_segment_pct": 1.86, "reach_pct": 4.87, "intensity_avg_uses_per_user": 2.5}, {"segment": "newcomer", "category": "core", "emotion_id": 4, "emotion_name": "thoughtfulness", "uses_cnt": 96, "unique_users": 39, "share_of_segment_pct": 1.15, "reach_pct": 3.07, "intensity_avg_uses_per_user": 2.46}, {"segment": "newcomer", "category": "core", "emotion_id": 3, "emotion_name": "anger", "uses_cnt": 95, "unique_users": 49, "share_of_segment_pct": 1.14, "reach_pct": 3.85, "intensity_avg_uses_per_user": 1.94}, {"segment": "newcomer", "category": "vip", "emotion_id": 23, "emotion_name": "heart", "uses_cnt": 69, "unique_users": 22, "share_of_segment_pct": 0.83, "reach_pct": 1.73, "intensity_avg_uses_per_user": 3.14}, {"segment": "newcomer", "category": "core", "emotion_id": 14, "emotion_name": "blushing", "uses_cnt": 66, "unique_users": 28, "share_of_segment_pct": 0.79, "reach_pct": 2.2, "intensity_avg_uses_per_user": 2.36}, {"segment": "newcomer", "category": "core", "emotion_id": 10, "emotion_name": "mischief", "uses_cnt": 57, "unique_users": 28, "share_of_segment_pct": 0.68, "reach_pct": 2.2, "intensity_avg_uses_per_user": 2.04}, {"segment": "newcomer", "category": "core", "emotion_id": 13, "emotion_name": "coveringLaugh", "uses_cnt": 55, "unique_users": 26, "share_of_segment_pct": 0.66, "reach_pct": 2.04, "intensity_avg_uses_per_user": 2.12}, {"segment": "newcomer", "category": "core", "emotion_id": 6, "emotion_name": "fear", "uses_cnt": 33, "unique_users": 17, "share_of_segment_pct": 0.4, "reach_pct": 1.34, "intensity_avg_uses_per_user": 1.94}, {"segment": "newcomer", "category": "vip", "emotion_id": 20, "emotion_name": "onStyle", "uses_cnt": 33, "unique_users": 15, "share_of_segment_pct": 0.4, "reach_pct": 1.18, "intensity_avg_uses_per_user": 2.2}, {"segment": "newcomer", "category": "vip", "emotion_id": 24, "emotion_name": "yawn", "uses_cnt": 32, "unique_users": 8, "share_of_segment_pct": 0.38, "reach_pct": 0.63, "intensity_avg_uses_per_user": 4.0}, {"segment": "newcomer", "category": "vip", "emotion_id": 22, "emotion_name": "poop", "uses_cnt": 5, "unique_users": 3, "share_of_segment_pct": 0.06, "reach_pct": 0.24, "intensity_avg_uses_per_user": 1.67}, {"segment": "newcomer", "category": "vip", "emotion_id": 21, "emotion_name": "clown", "uses_cnt": 2, "unique_users": 2, "share_of_segment_pct": 0.02, "reach_pct": 0.16, "intensity_avg_uses_per_user": 1.0}], "veteran": [{"segment": "veteran", "category": "core", "emotion_id": 0, "emotion_name": "hello", "uses_cnt": 512311, "unique_users": 38238, "share_of_segment_pct": 11.92, "reach_pct": 50.33, "intensity_avg_uses_per_user": 13.4}, {"segment": "veteran", "category": "core", "emotion_id": 11, "emotion_name": "wink", "uses_cnt": 510703, "unique_users": 37090, "share_of_segment_pct": 11.88, "reach_pct": 48.82, "intensity_avg_uses_per_user": 13.77}, {"segment": "veteran", "category": "core", "emotion_id": 1, "emotion_name": "fire", "uses_cnt": 390235, "unique_users": 30020, "share_of_segment_pct": 9.08, "reach_pct": 39.51, "intensity_avg_uses_per_user": 13.0}, {"segment": "veteran", "category": "core", "emotion_id": 7, "emotion_name": "smirk", "uses_cnt": 335517, "unique_users": 33665, "share_of_segment_pct": 7.8, "reach_pct": 44.31, "intensity_avg_uses_per_user": 9.97}, {"segment": "veteran", "category": "reward", "emotion_id": 15, "emotion_name": "fireheart", "uses_cnt": 182109, "unique_users": 12361, "share_of_segment_pct": 4.24, "reach_pct": 16.27, "intensity_avg_uses_per_user": 14.73}, {"segment": "veteran", "category": "reward", "emotion_id": 46, "emotion_name": "eightofmarch", "uses_cnt": 127608, "unique_users": 4158, "share_of_segment_pct": 2.97, "reach_pct": 5.47, "intensity_avg_uses_per_user": 30.69}, {"segment": "veteran", "category": "core", "emotion_id": 12, "emotion_name": "warmSmile", "uses_cnt": 84955, "unique_users": 17791, "share_of_segment_pct": 1.98, "reach_pct": 23.42, "intensity_avg_uses_per_user": 4.78}, {"segment": "veteran", "category": "core", "emotion_id": 5, "emotion_name": "sadness", "uses_cnt": 83716, "unique_users": 16264, "share_of_segment_pct": 1.95, "reach_pct": 21.41, "intensity_avg_uses_per_user": 5.15}, {"segment": "veteran", "category": "core", "emotion_id": 9, "emotion_name": "kiss", "uses_cnt": 80361, "unique_users": 16152, "share_of_segment_pct": 1.87, "reach_pct": 21.26, "intensity_avg_uses_per_user": 4.98}, {"segment": "veteran", "category": "reward", "emotion_id": 124, "emotion_name": "nextlevel", "uses_cnt": 80208, "unique_users": 6225, "share_of_segment_pct": 1.87, "reach_pct": 8.19, "intensity_avg_uses_per_user": 12.88}, {"segment": "veteran", "category": "core", "emotion_id": 2, "emotion_name": "love", "uses_cnt": 74395, "unique_users": 16596, "share_of_segment_pct": 1.73, "reach_pct": 21.84, "intensity_avg_uses_per_user": 4.48}, {"segment": "veteran", "category": "reward", "emotion_id": 18, "emotion_name": "sparklingheart", "uses_cnt": 71174, "unique_users": 6207, "share_of_segment_pct": 1.66, "reach_pct": 8.17, "intensity_avg_uses_per_user": 11.47}, {"segment": "veteran", "category": "reward", "emotion_id": 16, "emotion_name": "partypopper", "uses_cnt": 62470, "unique_users": 7159, "share_of_segment_pct": 1.45, "reach_pct": 9.42, "intensity_avg_uses_per_user": 8.73}, {"segment": "veteran", "category": "reward", "emotion_id": 107, "emotion_name": "sweetweek", "uses_cnt": 59679, "unique_users": 3766, "share_of_segment_pct": 1.39, "reach_pct": 4.96, "intensity_avg_uses_per_user": 15.85}, {"segment": "veteran", "category": "reward", "emotion_id": 44, "emotion_name": "earthday", "uses_cnt": 52992, "unique_users": 3069, "share_of_segment_pct": 1.23, "reach_pct": 4.04, "intensity_avg_uses_per_user": 17.27}, {"segment": "veteran", "category": "reward", "emotion_id": 84, "emotion_name": "present", "uses_cnt": 52599, "unique_users": 8858, "share_of_segment_pct": 1.22, "reach_pct": 11.66, "intensity_avg_uses_per_user": 5.94}, {"segment": "veteran", "category": "reward", "emotion_id": 125, "emotion_name": "latelate", "uses_cnt": 46264, "unique_users": 5615, "share_of_segment_pct": 1.08, "reach_pct": 7.39, "intensity_avg_uses_per_user": 8.24}, {"segment": "veteran", "category": "reward", "emotion_id": 121, "emotion_name": "justdoit", "uses_cnt": 46011, "unique_users": 4626, "share_of_segment_pct": 1.07, "reach_pct": 6.09, "intensity_avg_uses_per_user": 9.95}, {"segment": "veteran", "category": "reward", "emotion_id": 120, "emotion_name": "tastylove", "uses_cnt": 45765, "unique_users": 4893, "share_of_segment_pct": 1.06, "reach_pct": 6.44, "intensity_avg_uses_per_user": 9.35}, {"segment": "veteran", "category": "reward", "emotion_id": 110, "emotion_name": "smilemode", "uses_cnt": 45027, "unique_users": 3612, "share_of_segment_pct": 1.05, "reach_pct": 4.75, "intensity_avg_uses_per_user": 12.47}, {"segment": "veteran", "category": "core", "emotion_id": 10, "emotion_name": "mischief", "uses_cnt": 41103, "unique_users": 10803, "share_of_segment_pct": 0.96, "reach_pct": 14.22, "intensity_avg_uses_per_user": 3.8}, {"segment": "veteran", "category": "reward", "emotion_id": 113, "emotion_name": "smilekiss", "uses_cnt": 36935, "unique_users": 3890, "share_of_segment_pct": 0.86, "reach_pct": 5.12, "intensity_avg_uses_per_user": 9.49}, {"segment": "veteran", "category": "core", "emotion_id": 4, "emotion_name": "thoughtfulness", "uses_cnt": 36315, "unique_users": 11080, "share_of_segment_pct": 0.84, "reach_pct": 14.58, "intensity_avg_uses_per_user": 3.28}, {"segment": "veteran", "category": "core", "emotion_id": 8, "emotion_name": "laughter", "uses_cnt": 36152, "unique_users": 10530, "share_of_segment_pct": 0.84, "reach_pct": 13.86, "intensity_avg_uses_per_user": 3.43}, {"segment": "veteran", "category": "reward", "emotion_id": 99, "emotion_name": "star", "uses_cnt": 35047, "unique_users": 2403, "share_of_segment_pct": 0.82, "reach_pct": 3.16, "intensity_avg_uses_per_user": 14.58}, {"segment": "veteran", "category": "core", "emotion_id": 14, "emotion_name": "blushing", "uses_cnt": 34118, "unique_users": 9251, "share_of_segment_pct": 0.79, "reach_pct": 12.18, "intensity_avg_uses_per_user": 3.69}, {"segment": "veteran", "category": "reward", "emotion_id": 127, "emotion_name": "happyface", "uses_cnt": 34054, "unique_users": 5140, "share_of_segment_pct": 0.79, "reach_pct": 6.77, "intensity_avg_uses_per_user": 6.63}, {"segment": "veteran", "category": "reward", "emotion_id": 123, "emotion_name": "bestiekiss", "uses_cnt": 31739, "unique_users": 4106, "share_of_segment_pct": 0.74, "reach_pct": 5.4, "intensity_avg_uses_per_user": 7.73}, {"segment": "veteran", "category": "reward", "emotion_id": 85, "emotion_name": "bottle", "uses_cnt": 29782, "unique_users": 6058, "share_of_segment_pct": 0.69, "reach_pct": 7.97, "intensity_avg_uses_per_user": 4.92}, {"segment": "veteran", "category": "reward", "emotion_id": 91, "emotion_name": "notes", "uses_cnt": 29625, "unique_users": 2778, "share_of_segment_pct": 0.69, "reach_pct": 3.66, "intensity_avg_uses_per_user": 10.66}, {"segment": "veteran", "category": "core", "emotion_id": 13, "emotion_name": "coveringLaugh", "uses_cnt": 29592, "unique_users": 10137, "share_of_segment_pct": 0.69, "reach_pct": 13.34, "intensity_avg_uses_per_user": 2.92}, {"segment": "veteran", "category": "reward", "emotion_id": 105, "emotion_name": "afterparty", "uses_cnt": 29407, "unique_users": 2478, "share_of_segment_pct": 0.68, "reach_pct": 3.26, "intensity_avg_uses_per_user": 11.87}, {"segment": "veteran", "category": "reward", "emotion_id": 108, "emotion_name": "eyes", "uses_cnt": 28129, "unique_users": 3590, "share_of_segment_pct": 0.65, "reach_pct": 4.73, "intensity_avg_uses_per_user": 7.84}, {"segment": "veteran", "category": "reward", "emotion_id": 38, "emotion_name": "playwithbottle", "uses_cnt": 28085, "unique_users": 2141, "share_of_segment_pct": 0.65, "reach_pct": 2.82, "intensity_avg_uses_per_user": 13.12}, {"segment": "veteran", "category": "core", "emotion_id": 3, "emotion_name": "anger", "uses_cnt": 25769, "unique_users": 9155, "share_of_segment_pct": 0.6, "reach_pct": 12.05, "intensity_avg_uses_per_user": 2.81}, {"segment": "veteran", "category": "reward", "emotion_id": 50, "emotion_name": "bartendersday", "uses_cnt": 24808, "unique_users": 2230, "share_of_segment_pct": 0.58, "reach_pct": 2.94, "intensity_avg_uses_per_user": 11.12}, {"segment": "veteran", "category": "reward", "emotion_id": 95, "emotion_name": "die", "uses_cnt": 23992, "unique_users": 2487, "share_of_segment_pct": 0.56, "reach_pct": 3.27, "intensity_avg_uses_per_user": 9.65}, {"segment": "veteran", "category": "reward", "emotion_id": 40, "emotion_name": "cupid", "uses_cnt": 23843, "unique_users": 4953, "share_of_segment_pct": 0.55, "reach_pct": 6.52, "intensity_avg_uses_per_user": 4.81}, {"segment": "veteran", "category": "reward", "emotion_id": 117, "emotion_name": "springmode", "uses_cnt": 23598, "unique_users": 3227, "share_of_segment_pct": 0.55, "reach_pct": 4.25, "intensity_avg_uses_per_user": 7.31}, {"segment": "veteran", "category": "reward", "emotion_id": 116, "emotion_name": "cheerstime", "uses_cnt": 23447, "unique_users": 3541, "share_of_segment_pct": 0.55, "reach_pct": 4.66, "intensity_avg_uses_per_user": 6.62}, {"segment": "veteran", "category": "reward", "emotion_id": 17, "emotion_name": "birthdaycake", "uses_cnt": 23366, "unique_users": 4777, "share_of_segment_pct": 0.54, "reach_pct": 6.29, "intensity_avg_uses_per_user": 4.89}, {"segment": "veteran", "category": "reward", "emotion_id": 49, "emotion_name": "valentinesday", "uses_cnt": 23350, "unique_users": 2794, "share_of_segment_pct": 0.54, "reach_pct": 3.68, "intensity_avg_uses_per_user": 8.36}, {"segment": "veteran", "category": "reward", "emotion_id": 118, "emotion_name": "winmode", "uses_cnt": 23203, "unique_users": 3341, "share_of_segment_pct": 0.54, "reach_pct": 4.4, "intensity_avg_uses_per_user": 6.94}, {"segment": "veteran", "category": "reward", "emotion_id": 54, "emotion_name": "change", "uses_cnt": 22894, "unique_users": 2106, "share_of_segment_pct": 0.53, "reach_pct": 2.77, "intensity_avg_uses_per_user": 10.87}, {"segment": "veteran", "category": "reward", "emotion_id": 119, "emotion_name": "homevibes", "uses_cnt": 21637, "unique_users": 3438, "share_of_segment_pct": 0.5, "reach_pct": 4.53, "intensity_avg_uses_per_user": 6.29}, {"segment": "veteran", "category": "reward", "emotion_id": 39, "emotion_name": "loveletter", "uses_cnt": 20723, "unique_users": 4560, "share_of_segment_pct": 0.48, "reach_pct": 6.0, "intensity_avg_uses_per_user": 4.54}, {"segment": "veteran", "category": "reward", "emotion_id": 126, "emotion_name": "sweetbite", "uses_cnt": 20230, "unique_users": 3954, "share_of_segment_pct": 0.47, "reach_pct": 5.2, "intensity_avg_uses_per_user": 5.12}, {"segment": "veteran", "category": "reward", "emotion_id": 62, "emotion_name": "maystart", "uses_cnt": 20116, "unique_users": 1941, "share_of_segment_pct": 0.47, "reach_pct": 2.55, "intensity_avg_uses_per_user": 10.36}, {"segment": "veteran", "category": "reward", "emotion_id": 25, "emotion_name": "Ghost", "uses_cnt": 20016, "unique_users": 1609, "share_of_segment_pct": 0.47, "reach_pct": 2.12, "intensity_avg_uses_per_user": 12.44}, {"segment": "veteran", "category": "reward", "emotion_id": 82, "emotion_name": "ring", "uses_cnt": 17574, "unique_users": 2571, "share_of_segment_pct": 0.41, "reach_pct": 3.38, "intensity_avg_uses_per_user": 6.84}, {"segment": "veteran", "category": "reward", "emotion_id": 19, "emotion_name": "bitinglip", "uses_cnt": 17243, "unique_users": 3377, "share_of_segment_pct": 0.4, "reach_pct": 4.44, "intensity_avg_uses_per_user": 5.11}, {"segment": "veteran", "category": "reward", "emotion_id": 104, "emotion_name": "freeday", "uses_cnt": 16567, "unique_users": 2542, "share_of_segment_pct": 0.39, "reach_pct": 3.35, "intensity_avg_uses_per_user": 6.52}, {"segment": "veteran", "category": "reward", "emotion_id": 76, "emotion_name": "phoenix", "uses_cnt": 16386, "unique_users": 1683, "share_of_segment_pct": 0.38, "reach_pct": 2.22, "intensity_avg_uses_per_user": 9.74}, {"segment": "veteran", "category": "reward", "emotion_id": 52, "emotion_name": "christmas", "uses_cnt": 15849, "unique_users": 1625, "share_of_segment_pct": 0.37, "reach_pct": 2.14, "intensity_avg_uses_per_user": 9.75}, {"segment": "veteran", "category": "reward", "emotion_id": 28, "emotion_name": "kissandplay", "uses_cnt": 14809, "unique_users": 1941, "share_of_segment_pct": 0.34, "reach_pct": 2.55, "intensity_avg_uses_per_user": 7.63}, {"segment": "veteran", "category": "reward", "emotion_id": 80, "emotion_name": "fallen-leaf", "uses_cnt": 14645, "unique_users": 1333, "share_of_segment_pct": 0.34, "reach_pct": 1.75, "intensity_avg_uses_per_user": 10.99}, {"segment": "veteran", "category": "reward", "emotion_id": 114, "emotion_name": "takerisk", "uses_cnt": 13897, "unique_users": 2314, "share_of_segment_pct": 0.32, "reach_pct": 3.05, "intensity_avg_uses_per_user": 6.01}, {"segment": "veteran", "category": "reward", "emotion_id": 61, "emotion_name": "loveher", "uses_cnt": 13273, "unique_users": 2120, "share_of_segment_pct": 0.31, "reach_pct": 2.79, "intensity_avg_uses_per_user": 6.26}, {"segment": "veteran", "category": "reward", "emotion_id": 122, "emotion_name": "purefun", "uses_cnt": 12807, "unique_users": 2856, "share_of_segment_pct": 0.3, "reach_pct": 3.76, "intensity_avg_uses_per_user": 4.48}, {"segment": "veteran", "category": "reward", "emotion_id": 97, "emotion_name": "purple-heart", "uses_cnt": 12793, "unique_users": 2193, "share_of_segment_pct": 0.3, "reach_pct": 2.89, "intensity_avg_uses_per_user": 5.83}, {"segment": "veteran", "category": "reward", "emotion_id": 98, "emotion_name": "blue-heart", "uses_cnt": 12332, "unique_users": 1944, "share_of_segment_pct": 0.29, "reach_pct": 2.56, "intensity_avg_uses_per_user": 6.34}, {"segment": "veteran", "category": "reward", "emotion_id": 112, "emotion_name": "okday", "uses_cnt": 11837, "unique_users": 2499, "share_of_segment_pct": 0.28, "reach_pct": 3.29, "intensity_avg_uses_per_user": 4.74}, {"segment": "veteran", "category": "reward", "emotion_id": 63, "emotion_name": "lazydaze", "uses_cnt": 11419, "unique_users": 1561, "share_of_segment_pct": 0.27, "reach_pct": 2.05, "intensity_avg_uses_per_user": 7.32}, {"segment": "veteran", "category": "reward", "emotion_id": 27, "emotion_name": "bottleofkisses", "uses_cnt": 11005, "unique_users": 1472, "share_of_segment_pct": 0.26, "reach_pct": 1.94, "intensity_avg_uses_per_user": 7.48}, {"segment": "veteran", "category": "reward", "emotion_id": 101, "emotion_name": "xmaskiss", "uses_cnt": 10893, "unique_users": 1928, "share_of_segment_pct": 0.25, "reach_pct": 2.54, "intensity_avg_uses_per_user": 5.65}, {"segment": "veteran", "category": "core", "emotion_id": 6, "emotion_name": "fear", "uses_cnt": 10241, "unique_users": 4283, "share_of_segment_pct": 0.24, "reach_pct": 5.64, "intensity_avg_uses_per_user": 2.39}, {"segment": "veteran", "category": "reward", "emotion_id": 81, "emotion_name": "bouquet", "uses_cnt": 9871, "unique_users": 1548, "share_of_segment_pct": 0.23, "reach_pct": 2.04, "intensity_avg_uses_per_user": 6.38}, {"segment": "veteran", "category": "reward", "emotion_id": 109, "emotion_name": "ladylove", "uses_cnt": 9812, "unique_users": 1701, "share_of_segment_pct": 0.23, "reach_pct": 2.24, "intensity_avg_uses_per_user": 5.77}, {"segment": "veteran", "category": "reward", "emotion_id": 59, "emotion_name": "heartofspring", "uses_cnt": 9773, "unique_users": 1954, "share_of_segment_pct": 0.23, "reach_pct": 2.57, "intensity_avg_uses_per_user": 5.0}, {"segment": "veteran", "category": "reward", "emotion_id": 43, "emotion_name": "theaterday", "uses_cnt": 9732, "unique_users": 1443, "share_of_segment_pct": 0.23, "reach_pct": 1.9, "intensity_avg_uses_per_user": 6.74}, {"segment": "veteran", "category": "reward", "emotion_id": 32, "emotion_name": "kissgameplay", "uses_cnt": 9509, "unique_users": 1647, "share_of_segment_pct": 0.22, "reach_pct": 2.17, "intensity_avg_uses_per_user": 5.77}, {"segment": "veteran", "category": "vip", "emotion_id": 20, "emotion_name": "onStyle", "uses_cnt": 9268, "unique_users": 2232, "share_of_segment_pct": 0.22, "reach_pct": 2.94, "intensity_avg_uses_per_user": 4.15}, {"segment": "veteran", "category": "reward", "emotion_id": 103, "emotion_name": "popcorn", "uses_cnt": 8975, "unique_users": 1802, "share_of_segment_pct": 0.21, "reach_pct": 2.37, "intensity_avg_uses_per_user": 4.98}, {"segment": "veteran", "category": "vip", "emotion_id": 23, "emotion_name": "heart", "uses_cnt": 8837, "unique_users": 2223, "share_of_segment_pct": 0.21, "reach_pct": 2.93, "intensity_avg_uses_per_user": 3.98}, {"segment": "veteran", "category": "reward", "emotion_id": 67, "emotion_name": "sunkiss", "uses_cnt": 8685, "unique_users": 1327, "share_of_segment_pct": 0.2, "reach_pct": 1.75, "intensity_avg_uses_per_user": 6.54}, {"segment": "veteran", "category": "reward", "emotion_id": 78, "emotion_name": "white-heart", "uses_cnt": 8639, "unique_users": 1206, "share_of_segment_pct": 0.2, "reach_pct": 1.59, "intensity_avg_uses_per_user": 7.16}, {"segment": "veteran", "category": "reward", "emotion_id": 128, "emotion_name": "blabla12", "uses_cnt": 8383, "unique_users": 2634, "share_of_segment_pct": 0.19, "reach_pct": 3.47, "intensity_avg_uses_per_user": 3.18}, {"segment": "veteran", "category": "reward", "emotion_id": 111, "emotion_name": "behappy", "uses_cnt": 8263, "unique_users": 1726, "share_of_segment_pct": 0.19, "reach_pct": 2.27, "intensity_avg_uses_per_user": 4.79}, {"segment": "veteran", "category": "reward", "emotion_id": 35, "emotion_name": "gamerkiss", "uses_cnt": 7909, "unique_users": 1178, "share_of_segment_pct": 0.18, "reach_pct": 1.55, "intensity_avg_uses_per_user": 6.71}, {"segment": "veteran", "category": "reward", "emotion_id": 88, "emotion_name": "beer", "uses_cnt": 7814, "unique_users": 1431, "share_of_segment_pct": 0.18, "reach_pct": 1.88, "intensity_avg_uses_per_user": 5.46}, {"segment": "veteran", "category": "reward", "emotion_id": 51, "emotion_name": "newyear", "uses_cnt": 7798, "unique_users": 1902, "share_of_segment_pct": 0.18, "reach_pct": 2.5, "intensity_avg_uses_per_user": 4.1}, {"segment": "veteran", "category": "reward", "emotion_id": 87, "emotion_name": "octopus", "uses_cnt": 7579, "unique_users": 1603, "share_of_segment_pct": 0.18, "reach_pct": 2.11, "intensity_avg_uses_per_user": 4.73}, {"segment": "veteran", "category": "reward", "emotion_id": 66, "emotion_name": "galaxygo", "uses_cnt": 7020, "unique_users": 1123, "share_of_segment_pct": 0.16, "reach_pct": 1.48, "intensity_avg_uses_per_user": 6.25}, {"segment": "veteran", "category": "reward", "emotion_id": 74, "emotion_name": "maracas", "uses_cnt": 6644, "unique_users": 1259, "share_of_segment_pct": 0.15, "reach_pct": 1.66, "intensity_avg_uses_per_user": 5.28}, {"segment": "veteran", "category": "reward", "emotion_id": 60, "emotion_name": "balloonfest", "uses_cnt": 6228, "unique_users": 1391, "share_of_segment_pct": 0.14, "reach_pct": 1.83, "intensity_avg_uses_per_user": 4.48}, {"segment": "veteran", "category": "reward", "emotion_id": 30, "emotion_name": "playtimekiss", "uses_cnt": 6215, "unique_users": 996, "share_of_segment_pct": 0.14, "reach_pct": 1.31, "intensity_avg_uses_per_user": 6.24}, {"segment": "veteran", "category": "reward", "emotion_id": 58, "emotion_name": "lol2025", "uses_cnt": 6194, "unique_users": 1610, "share_of_segment_pct": 0.14, "reach_pct": 2.12, "intensity_avg_uses_per_user": 3.85}, {"segment": "veteran", "category": "reward", "emotion_id": 48, "emotion_name": "carnival", "uses_cnt": 6189, "unique_users": 1487, "share_of_segment_pct": 0.14, "reach_pct": 1.96, "intensity_avg_uses_per_user": 4.16}, {"segment": "veteran", "category": "reward", "emotion_id": 93, "emotion_name": "quiet", "uses_cnt": 6186, "unique_users": 1600, "share_of_segment_pct": 0.14, "reach_pct": 2.11, "intensity_avg_uses_per_user": 3.87}, {"segment": "veteran", "category": "reward", "emotion_id": 41, "emotion_name": "fireworks", "uses_cnt": 5910, "unique_users": 425, "share_of_segment_pct": 0.14, "reach_pct": 0.56, "intensity_avg_uses_per_user": 13.91}, {"segment": "veteran", "category": "reward", "emotion_id": 45, "emotion_name": "springmonth", "uses_cnt": 5903, "unique_users": 1406, "share_of_segment_pct": 0.14, "reach_pct": 1.85, "intensity_avg_uses_per_user": 4.2}, {"segment": "veteran", "category": "reward", "emotion_id": 79, "emotion_name": "handshake", "uses_cnt": 5699, "unique_users": 1127, "share_of_segment_pct": 0.13, "reach_pct": 1.48, "intensity_avg_uses_per_user": 5.06}, {"segment": "veteran", "category": "reward", "emotion_id": 69, "emotion_name": "harmonize", "uses_cnt": 5561, "unique_users": 1051, "share_of_segment_pct": 0.13, "reach_pct": 1.38, "intensity_avg_uses_per_user": 5.29}, {"segment": "veteran", "category": "reward", "emotion_id": 65, "emotion_name": "glowmode", "uses_cnt": 5525, "unique_users": 1074, "share_of_segment_pct": 0.13, "reach_pct": 1.41, "intensity_avg_uses_per_user": 5.14}, {"segment": "veteran", "category": "reward", "emotion_id": 68, "emotion_name": "purrluv", "uses_cnt": 5490, "unique_users": 1096, "share_of_segment_pct": 0.13, "reach_pct": 1.44, "intensity_avg_uses_per_user": 5.01}, {"segment": "veteran", "category": "reward", "emotion_id": 92, "emotion_name": "clock", "uses_cnt": 5463, "unique_users": 1219, "share_of_segment_pct": 0.13, "reach_pct": 1.6, "intensity_avg_uses_per_user": 4.48}, {"segment": "veteran", "category": "reward", "emotion_id": 64, "emotion_name": "heroes45", "uses_cnt": 5385, "unique_users": 931, "share_of_segment_pct": 0.13, "reach_pct": 1.23, "intensity_avg_uses_per_user": 5.78}, {"segment": "veteran", "category": "reward", "emotion_id": 77, "emotion_name": "splatter", "uses_cnt": 5369, "unique_users": 877, "share_of_segment_pct": 0.12, "reach_pct": 1.15, "intensity_avg_uses_per_user": 6.12}, {"segment": "veteran", "category": "reward", "emotion_id": 102, "emotion_name": "oldny", "uses_cnt": 5283, "unique_users": 1409, "share_of_segment_pct": 0.12, "reach_pct": 1.85, "intensity_avg_uses_per_user": 3.75}, {"segment": "veteran", "category": "reward", "emotion_id": 94, "emotion_name": "star-eyes", "uses_cnt": 5185, "unique_users": 1514, "share_of_segment_pct": 0.12, "reach_pct": 1.99, "intensity_avg_uses_per_user": 3.42}, {"segment": "veteran", "category": "reward", "emotion_id": 89, "emotion_name": "umbrella", "uses_cnt": 4716, "unique_users": 1083, "share_of_segment_pct": 0.11, "reach_pct": 1.43, "intensity_avg_uses_per_user": 4.35}, {"segment": "veteran", "category": "reward", "emotion_id": 72, "emotion_name": "hand-with-index", "uses_cnt": 4660, "unique_users": 1033, "share_of_segment_pct": 0.11, "reach_pct": 1.36, "intensity_avg_uses_per_user": 4.51}, {"segment": "veteran", "category": "reward", "emotion_id": 71, "emotion_name": "squinting-tongue", "uses_cnt": 4361, "unique_users": 1363, "share_of_segment_pct": 0.1, "reach_pct": 1.79, "intensity_avg_uses_per_user": 3.2}, {"segment": "veteran", "category": "reward", "emotion_id": 115, "emotion_name": "highfive", "uses_cnt": 4318, "unique_users": 1355, "share_of_segment_pct": 0.1, "reach_pct": 1.78, "intensity_avg_uses_per_user": 3.19}, {"segment": "veteran", "category": "reward", "emotion_id": 55, "emotion_name": "snowgames", "uses_cnt": 4312, "unique_users": 984, "share_of_segment_pct": 0.1, "reach_pct": 1.3, "intensity_avg_uses_per_user": 4.38}, {"segment": "veteran", "category": "reward", "emotion_id": 83, "emotion_name": "sleep", "uses_cnt": 3807, "unique_users": 1195, "share_of_segment_pct": 0.09, "reach_pct": 1.57, "intensity_avg_uses_per_user": 3.19}, {"segment": "veteran", "category": "reward", "emotion_id": 37, "emotion_name": "kissgameon", "uses_cnt": 3716, "unique_users": 898, "share_of_segment_pct": 0.09, "reach_pct": 1.18, "intensity_avg_uses_per_user": 4.14}, {"segment": "veteran", "category": "vip", "emotion_id": 24, "emotion_name": "yawn", "uses_cnt": 3710, "unique_users": 1296, "share_of_segment_pct": 0.09, "reach_pct": 1.71, "intensity_avg_uses_per_user": 2.86}, {"segment": "veteran", "category": "reward", "emotion_id": 75, "emotion_name": "heart-box", "uses_cnt": 3558, "unique_users": 866, "share_of_segment_pct": 0.08, "reach_pct": 1.14, "intensity_avg_uses_per_user": 4.11}, {"segment": "veteran", "category": "reward", "emotion_id": 42, "emotion_name": "gift", "uses_cnt": 3514, "unique_users": 684, "share_of_segment_pct": 0.08, "reach_pct": 0.9, "intensity_avg_uses_per_user": 5.14}, {"segment": "veteran", "category": "reward", "emotion_id": 70, "emotion_name": "smileup", "uses_cnt": 3488, "unique_users": 882, "share_of_segment_pct": 0.08, "reach_pct": 1.16, "intensity_avg_uses_per_user": 3.95}, {"segment": "veteran", "category": "reward", "emotion_id": 36, "emotion_name": "kisses4fun", "uses_cnt": 3349, "unique_users": 887, "share_of_segment_pct": 0.08, "reach_pct": 1.17, "intensity_avg_uses_per_user": 3.78}, {"segment": "veteran", "category": "reward", "emotion_id": 33, "emotion_name": "gametimekiss", "uses_cnt": 3262, "unique_users": 356, "share_of_segment_pct": 0.08, "reach_pct": 0.47, "intensity_avg_uses_per_user": 9.16}, {"segment": "veteran", "category": "reward", "emotion_id": 73, "emotion_name": "surprised", "uses_cnt": 3170, "unique_users": 984, "share_of_segment_pct": 0.07, "reach_pct": 1.3, "intensity_avg_uses_per_user": 3.22}, {"segment": "veteran", "category": "vip", "emotion_id": 21, "emotion_name": "clown", "uses_cnt": 3121, "unique_users": 909, "share_of_segment_pct": 0.07, "reach_pct": 1.2, "intensity_avg_uses_per_user": 3.43}, {"segment": "veteran", "category": "reward", "emotion_id": 56, "emotion_name": "playfulflower", "uses_cnt": 3033, "unique_users": 331, "share_of_segment_pct": 0.07, "reach_pct": 0.44, "intensity_avg_uses_per_user": 9.16}, {"segment": "veteran", "category": "vip", "emotion_id": 22, "emotion_name": "poop", "uses_cnt": 2829, "unique_users": 732, "share_of_segment_pct": 0.07, "reach_pct": 0.96, "intensity_avg_uses_per_user": 3.86}, {"segment": "veteran", "category": "reward", "emotion_id": 31, "emotion_name": "funwithkisses", "uses_cnt": 2749, "unique_users": 808, "share_of_segment_pct": 0.06, "reach_pct": 1.06, "intensity_avg_uses_per_user": 3.4}, {"segment": "veteran", "category": "reward", "emotion_id": 26, "emotion_name": "Jack-o-Lantern", "uses_cnt": 2691, "unique_users": 541, "share_of_segment_pct": 0.06, "reach_pct": 0.71, "intensity_avg_uses_per_user": 4.97}, {"segment": "veteran", "category": "reward", "emotion_id": 34, "emotion_name": "kissthewin", "uses_cnt": 2446, "unique_users": 812, "share_of_segment_pct": 0.06, "reach_pct": 1.07, "intensity_avg_uses_per_user": 3.01}, {"segment": "veteran", "category": "reward", "emotion_id": 57, "emotion_name": "flowerconfusion", "uses_cnt": 1950, "unique_users": 254, "share_of_segment_pct": 0.05, "reach_pct": 0.33, "intensity_avg_uses_per_user": 7.68}, {"segment": "veteran", "category": "reward", "emotion_id": 96, "emotion_name": "ear", "uses_cnt": 1606, "unique_users": 661, "share_of_segment_pct": 0.04, "reach_pct": 0.87, "intensity_avg_uses_per_user": 2.43}], "unused": {"newcomer": [{"id": 15, "name": "fireheart", "category": "reward"}, {"id": 16, "name": "partypopper", "category": "reward"}, {"id": 17, "name": "birthdaycake", "category": "reward"}, {"id": 18, "name": "sparklingheart", "category": "reward"}, {"id": 19, "name": "bitinglip", "category": "reward"}, {"id": 25, "name": "Ghost", "category": "reward"}, {"id": 26, "name": "Jack-o-Lantern", "category": "reward"}, {"id": 27, "name": "bottleofkisses", "category": "reward"}, {"id": 28, "name": "kissandplay", "category": "reward"}, {"id": 29, "name": "gameonkiss", "category": "reward"}, {"id": 30, "name": "playtimekiss", "category": "reward"}, {"id": 31, "name": "funwithkisses", "category": "reward"}, {"id": 32, "name": "kissgameplay", "category": "reward"}, {"id": 33, "name": "gametimekiss", "category": "reward"}, {"id": 34, "name": "kissthewin", "category": "reward"}, {"id": 35, "name": "gamerkiss", "category": "reward"}, {"id": 36, "name": "kisses4fun", "category": "reward"}, {"id": 37, "name": "kissgameon", "category": "reward"}, {"id": 38, "name": "playwithbottle", "category": "reward"}, {"id": 39, "name": "loveletter", "category": "reward"}, {"id": 40, "name": "cupid", "category": "reward"}, {"id": 41, "name": "fireworks", "category": "reward"}, {"id": 42, "name": "gift", "category": "reward"}, {"id": 43, "name": "theaterday", "category": "reward"}, {"id": 44, "name": "earthday", "category": "reward"}, {"id": 45, "name": "springmonth", "category": "reward"}, {"id": 46, "name": "eightofmarch", "category": "reward"}, {"id": 47, "name": "dayofcats", "category": "reward"}, {"id": 48, "name": "carnival", "category": "reward"}, {"id": 49, "name": "valentinesday", "category": "reward"}, {"id": 50, "name": "bartendersday", "category": "reward"}, {"id": 51, "name": "newyear", "category": "reward"}, {"id": 52, "name": "christmas", "category": "reward"}, {"id": 53, "name": "oldnewyear", "category": "reward"}, {"id": 54, "name": "change", "category": "reward"}, {"id": 55, "name": "snowgames", "category": "reward"}, {"id": 56, "name": "playfulflower", "category": "reward"}, {"id": 57, "name": "flowerconfusion", "category": "reward"}, {"id": 58, "name": "lol2025", "category": "reward"}, {"id": 59, "name": "heartofspring", "category": "reward"}, {"id": 60, "name": "balloonfest", "category": "reward"}, {"id": 61, "name": "loveher", "category": "reward"}, {"id": 62, "name": "maystart", "category": "reward"}, {"id": 63, "name": "lazydaze", "category": "reward"}, {"id": 64, "name": "heroes45", "category": "reward"}, {"id": 65, "name": "glowmode", "category": "reward"}, {"id": 66, "name": "galaxygo", "category": "reward"}, {"id": 67, "name": "sunkiss", "category": "reward"}, {"id": 68, "name": "purrluv", "category": "reward"}, {"id": 69, "name": "harmonize", "category": "reward"}, {"id": 70, "name": "smileup", "category": "reward"}, {"id": 71, "name": "squinting-tongue", "category": "reward"}, {"id": 72, "name": "hand-with-index", "category": "reward"}, {"id": 73, "name": "surprised", "category": "reward"}, {"id": 74, "name": "maracas", "category": "reward"}, {"id": 75, "name": "heart-box", "category": "reward"}, {"id": 76, "name": "phoenix", "category": "reward"}, {"id": 77, "name": "splatter", "category": "reward"}, {"id": 78, "name": "white-heart", "category": "reward"}, {"id": 79, "name": "handshake", "category": "reward"}, {"id": 80, "name": "fallen-leaf", "category": "reward"}, {"id": 81, "name": "bouquet", "category": "reward"}, {"id": 82, "name": "ring", "category": "reward"}, {"id": 83, "name": "sleep", "category": "reward"}, {"id": 84, "name": "present", "category": "reward"}, {"id": 85, "name": "bottle", "category": "reward"}, {"id": 86, "name": "coffee", "category": "reward"}, {"id": 87, "name": "octopus", "category": "reward"}, {"id": 88, "name": "beer", "category": "reward"}, {"id": 89, "name": "umbrella", "category": "reward"}, {"id": 90, "name": "bat", "category": "reward"}, {"id": 91, "name": "notes", "category": "reward"}, {"id": 92, "name": "clock", "category": "reward"}, {"id": 93, "name": "quiet", "category": "reward"}, {"id": 94, "name": "star-eyes", "category": "reward"}, {"id": 95, "name": "die", "category": "reward"}, {"id": 96, "name": "ear", "category": "reward"}, {"id": 97, "name": "purple-heart", "category": "reward"}, {"id": 98, "name": "blue-heart", "category": "reward"}, {"id": 99, "name": "star", "category": "reward"}, {"id": 100, "name": "music", "category": "reward"}, {"id": 101, "name": "xmaskiss", "category": "reward"}, {"id": 102, "name": "oldny", "category": "reward"}, {"id": 103, "name": "popcorn", "category": "reward"}, {"id": 104, "name": "freeday", "category": "reward"}, {"id": 105, "name": "afterparty", "category": "reward"}, {"id": 106, "name": "lovetime", "category": "reward"}, {"id": 107, "name": "sweetweek", "category": "reward"}, {"id": 108, "name": "eyes", "category": "reward"}, {"id": 109, "name": "ladylove", "category": "reward"}, {"id": 110, "name": "smilemode", "category": "reward"}, {"id": 111, "name": "behappy", "category": "reward"}, {"id": 112, "name": "okday", "category": "reward"}, {"id": 113, "name": "smilekiss", "category": "reward"}, {"id": 114, "name": "takerisk", "category": "reward"}, {"id": 115, "name": "highfive", "category": "reward"}, {"id": 116, "name": "cheerstime", "category": "reward"}, {"id": 117, "name": "springmode", "category": "reward"}, {"id": 118, "name": "winmode", "category": "reward"}, {"id": 119, "name": "homevibes", "category": "reward"}, {"id": 120, "name": "tastylove", "category": "reward"}, {"id": 121, "name": "justdoit", "category": "reward"}, {"id": 122, "name": "purefun", "category": "reward"}, {"id": 123, "name": "bestiekiss", "category": "reward"}, {"id": 124, "name": "nextlevel", "category": "reward"}, {"id": 125, "name": "latelate", "category": "reward"}, {"id": 126, "name": "sweetbite", "category": "reward"}, {"id": 127, "name": "happyface", "category": "reward"}, {"id": 129, "name": "goldbox", "category": "reward"}, {"id": 130, "name": "fruityday", "category": "reward"}, {"id": 131, "name": "flyhigh", "category": "reward"}, {"id": 132, "name": "kissagain", "category": "reward"}, {"id": 133, "name": "studylove", "category": "reward"}, {"id": 134, "name": "cozychat", "category": "reward"}, {"id": 135, "name": "mycrush", "category": "reward"}, {"id": 136, "name": "colorday", "category": "reward"}], "veteran": [{"id": 29, "name": "gameonkiss", "category": "reward"}, {"id": 47, "name": "dayofcats", "category": "reward"}, {"id": 53, "name": "oldnewyear", "category": "reward"}, {"id": 86, "name": "coffee", "category": "reward"}, {"id": 90, "name": "bat", "category": "reward"}, {"id": 100, "name": "music", "category": "reward"}, {"id": 106, "name": "lovetime", "category": "reward"}, {"id": 129, "name": "goldbox", "category": "reward"}, {"id": 130, "name": "fruityday", "category": "reward"}, {"id": 131, "name": "flyhigh", "category": "reward"}, {"id": 132, "name": "kissagain", "category": "reward"}, {"id": 133, "name": "studylove", "category": "reward"}, {"id": 134, "name": "cozychat", "category": "reward"}, {"id": 135, "name": "mycrush", "category": "reward"}, {"id": 136, "name": "colorday", "category": "reward"}]}};
+
+const COLORS = { core: '#ff6f9c', reward: '#ffb454', vip: '#b79cf0' };
+const DIM    = { core: '#7a3a51', reward: '#7a5a2a', vip: '#4d3f70' };
+
+Chart.defaults.color = '#b7a3bd';
+Chart.defaults.font.family = "'Inter', system-ui, sans-serif";
+Chart.defaults.borderColor = '#422f4d';
+
+function fmt(n){ return new Intl.NumberFormat('ru-RU').format(n); }
+
+// ---------- KPI cards ----------
+function sumBy(rows, field){ return rows.reduce((a,r)=>a+r[field],0); }
+const ncTotalUses = sumBy(DATA.newcomer, 'uses_cnt');
+const vTotalUses  = sumBy(DATA.veteran, 'uses_cnt');
+const ncActive = Math.round(DATA.newcomer[0].unique_users / (DATA.newcomer[0].reach_pct/100));
+const vActive  = Math.round(DATA.veteran[0].unique_users / (DATA.veteran[0].reach_pct/100));
+
+const kpis = [
+  {label:'Newcomer — отправок', value: fmt(ncTotalUses), cls:'core', note: ncActive.toLocaleString('ru-RU')+' активных игроков'},
+  {label:'Veteran — отправок', value: fmt(vTotalUses), cls:'veteran-tag', note: vActive.toLocaleString('ru-RU')+' активных игроков'},
+  {label:'Newcomer — эмоций в ходу', value: DATA.newcomer.length + ' / 137', cls:'', note: ''},
+  {label:'Veteran — эмоций в ходу', value: DATA.veteran.length + ' / 137', cls:'', note: (137-DATA.veteran.length)+' не используются вообще'},
+];
+document.getElementById('kpiGrid').innerHTML = kpis.map(k=>`
+  <div class="kpi">
+    <div class="label">${k.label}</div>
+    <div class="value ${k.cls}">${k.value}</div>
+    <div class="note">${k.note}</div>
+  </div>`).join('');
+
+// ---------- Category donuts ----------
+function catBreakdown(rows){
+  const roll = {core:0, reward:0, vip:0};
+  rows.forEach(r=>roll[r.category]+=r.uses_cnt);
+  return roll;
+}
+const ncCat = catBreakdown(DATA.newcomer);
+const vCat  = catBreakdown(DATA.veteran);
+
+function pctLabel(roll){
+  const tot = roll.core+roll.reward+roll.vip;
+  return `core ${(roll.core/tot*100).toFixed(1)}% · reward ${(roll.reward/tot*100).toFixed(1)}% · vip ${(roll.vip/tot*100).toFixed(1)}%`;
+}
+document.getElementById('ncCatSub').textContent = pctLabel(ncCat);
+document.getElementById('vCatSub').textContent = pctLabel(vCat);
+
+function makeDonut(ctxId, roll){
+  new Chart(document.getElementById(ctxId), {
+    type:'doughnut',
+    data:{
+      labels:['core','reward','vip'],
+      datasets:[{ data:[roll.core, roll.reward, roll.vip], backgroundColor:[COLORS.core, COLORS.reward, COLORS.vip], borderColor:'#2a1f31', borderWidth:3 }]
+    },
+    options:{
+      maintainAspectRatio:false,
+      plugins:{ legend:{display:false}, tooltip:{callbacks:{label:(c)=> c.label+': '+fmt(c.raw)+' отправок'}} },
+      cutout:'62%'
+    }
+  });
+}
+makeDonut('catDonutNC', ncCat);
+makeDonut('catDonutV', vCat);
+
+// ---------- Top 15 bar charts ----------
+function makeTopBar(ctxId, rows){
+  const top = [...rows].sort((a,b)=>b.share_of_segment_pct-a.share_of_segment_pct).slice(0,15).reverse();
+  new Chart(document.getElementById(ctxId), {
+    type:'bar',
+    data:{
+      labels: top.map(r=>r.emotion_name),
+      datasets:[{
+        data: top.map(r=>r.share_of_segment_pct),
+        backgroundColor: top.map(r=>COLORS[r.category]),
+        borderRadius:4,
+        barThickness:14
+      }]
+    },
+    options:{
+      indexAxis:'y',
+      maintainAspectRatio:false,
+      scales:{
+        x:{ grid:{color:'#33253c'}, ticks:{callback:v=>v+'%'} },
+        y:{ grid:{display:false} }
+      },
+      plugins:{
+        legend:{display:false},
+        tooltip:{ callbacks:{ label:(c)=> {
+          const r = top[c.dataIndex];
+          return [`доля: ${r.share_of_segment_pct}%`, `отправок: ${fmt(r.uses_cnt)}`, `охват: ${r.reach_pct}%`, `частота на игрока: ${r.intensity_avg_uses_per_user}`];
+        }}}
+      }
+    }
+  });
+}
+makeTopBar('topNC', DATA.newcomer);
+makeTopBar('topV', DATA.veteran);
+
+// ---------- Veteran bottom-15 (least used, but non-zero) ----------
+function makeBottomBar(ctxId, rows){
+  const bottom = [...rows].sort((a,b)=>a.uses_cnt-b.uses_cnt).slice(0,15).reverse();
+  new Chart(document.getElementById(ctxId), {
+    type:'bar',
+    data:{
+      labels: bottom.map(r=>r.emotion_name),
+      datasets:[{
+        data: bottom.map(r=>r.uses_cnt),
+        backgroundColor: bottom.map(r=>COLORS[r.category]),
+        borderRadius:4,
+        barThickness:14
+      }]
+    },
+    options:{
+      indexAxis:'y',
+      maintainAspectRatio:false,
+      scales:{
+        x:{ grid:{color:'#33253c'}, title:{display:true, text:'отправок за 30 дней'} },
+        y:{ grid:{display:false} }
+      },
+      plugins:{
+        legend:{display:false},
+        tooltip:{ callbacks:{ label:(c)=> {
+          const r = bottom[c.dataIndex];
+          return [`отправок: ${fmt(r.uses_cnt)}`, `доля: ${r.share_of_segment_pct}%`, `охват: ${r.reach_pct}%`, `частота на игрока: ${r.intensity_avg_uses_per_user}`];
+        }}}
+      }
+    }
+  });
+}
+makeBottomBar('bottomV', DATA.veteran);
+
+// ---------- Core emotions: newcomer vs veteran ----------
+function makeCoreCompare(ctxId){
+  const ncCore = DATA.newcomer.filter(r=>r.category==='core').sort((a,b)=>a.emotion_id-b.emotion_id);
+  const vCore  = DATA.veteran.filter(r=>r.category==='core').sort((a,b)=>a.emotion_id-b.emotion_id);
+  const vById = Object.fromEntries(vCore.map(r=>[r.emotion_id, r]));
+  // порядок — по популярности у veteran (более стабильная выборка)
+  const order = [...vCore].sort((a,b)=>b.share_of_segment_pct-a.share_of_segment_pct).map(r=>r.emotion_id);
+  const ncById = Object.fromEntries(ncCore.map(r=>[r.emotion_id, r]));
+
+  const labels = order.map(id=> (vById[id]||ncById[id]).emotion_name);
+  const ncData = order.map(id=> ncById[id] ? ncById[id].share_of_segment_pct : 0);
+  const vData  = order.map(id=> vById[id] ? vById[id].share_of_segment_pct : 0);
+
+  new Chart(document.getElementById(ctxId), {
+    type:'bar',
+    data:{
+      labels,
+      datasets:[
+        { label:'newcomer', data: ncData, backgroundColor:'#ff6f9c', borderRadius:4 },
+        { label:'veteran', data: vData, backgroundColor:'#7dd3c0', borderRadius:4 }
+      ]
+    },
+    options:{
+      maintainAspectRatio:false,
+      scales:{
+        x:{ grid:{display:false} },
+        y:{ grid:{color:'#33253c'}, ticks:{callback:v=>v+'%'}, title:{display:true, text:'доля от отправок когорты, %'} }
+      },
+      plugins:{
+        legend:{ position:'top', labels:{boxWidth:10} },
+        tooltip:{ callbacks:{ label:(c)=>{
+          const seg = c.dataset.label;
+          const id = order[c.dataIndex];
+          const r = seg==='newcomer' ? ncById[id] : vById[id];
+          if(!r) return `${seg}: не используется`;
+          return `${seg}: доля ${r.share_of_segment_pct}% · охват ${r.reach_pct}% · частота на игрока ${r.intensity_avg_uses_per_user}`;
+        }}}
+      }
+    }
+  });
+}
+makeCoreCompare('coreCompare');
+
+// ---------- Reach x Intensity scatter ----------
+function makeScatter(ctxId, rows, maxN){
+  const set = [...rows].sort((a,b)=>b.uses_cnt-a.uses_cnt).slice(0, maxN);
+  const maxUses = Math.max(...set.map(r=>r.uses_cnt));
+  const byCat = {core:[], reward:[], vip:[]};
+  set.forEach(r=>byCat[r.category].push({
+    x:r.reach_pct, y:r.intensity_avg_uses_per_user,
+    r: 5 + (r.uses_cnt/maxUses)*22,
+    name:r.emotion_name, uses:r.uses_cnt, reach:r.reach_pct, intensity:r.intensity_avg_uses_per_user
+  }));
+  new Chart(document.getElementById(ctxId), {
+    type:'bubble',
+    data:{
+      datasets: Object.entries(byCat).filter(([k,v])=>v.length).map(([k,v])=>({
+        label:k, data:v, backgroundColor: COLORS[k]+'cc', borderColor: COLORS[k], borderWidth:1
+      }))
+    },
+    options:{
+      maintainAspectRatio:false,
+      scales:{
+        x:{ title:{display:true, text:'охват, % игроков когорты'}, grid:{color:'#33253c'} },
+        y:{ title:{display:true, text:'частота на игрока, ср. отправок'}, grid:{color:'#33253c'} }
+      },
+      plugins:{
+        legend:{ position:'top', labels:{boxWidth:10} },
+        tooltip:{ callbacks:{ label:(c)=>{
+          const d = c.raw;
+          return [d.name, `охват: ${d.reach}%`, `частота на игрока: ${d.intensity}`, `отправок: ${fmt(d.uses)}`];
+        }}}
+      }
+    }
+  });
+}
+makeScatter('chartScatterNC', DATA.newcomer, 21);
+makeScatter('chartScatterV', DATA.veteran, 30);
+
+// ---------- tabs ----------
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+  });
+});
+
+// ---------- unused ----------
+document.getElementById('ncUnusedCount').textContent = DATA.unused.newcomer.length;
+document.getElementById('vUnusedCount').textContent = DATA.unused.veteran.length;
+document.getElementById('deadVeteranGrid').innerHTML = DATA.unused.veteran.map(e=>`
+  <div class="dead-item"><span>${e.name}</span><span class="n">#${e.id}</span></div>
+`).join('');
+</script>
+</body>
+</html>
